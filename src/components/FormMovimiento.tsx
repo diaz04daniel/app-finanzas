@@ -1,27 +1,29 @@
 import { useState, type FormEvent } from 'react'
-import { agregarMovimiento } from '../db/movimientos'
-import type { Naturaleza, TipoMovimiento } from '../db/tipos'
-import { leerMonto, montoEditable } from '../lib/formato'
+import { actualizarMovimiento, agregarMovimiento, borrarMovimiento } from '../db/movimientos'
+import type { Movimiento, Naturaleza, TipoMovimiento } from '../db/tipos'
+import { formatoCOP, leerMonto, montoEditable } from '../lib/formato'
 import { SelectCategoria, SelectMedio } from './Selectores'
 
 interface Props {
+  /** Movimiento a editar; sin él, el formulario crea uno nuevo. */
+  inicial?: Movimiento
   fechaInicial: string
-  onGuardado: () => void
-  onCancelar: () => void
+  onListo: () => void
 }
 
-export function FormMovimiento({ fechaInicial, onGuardado, onCancelar }: Props) {
-  const [tipo, setTipo] = useState<TipoMovimiento>('gasto')
-  const [monto, setMonto] = useState(0)
-  const [fecha, setFecha] = useState(fechaInicial)
-  const [categoriaId, setCategoriaId] = useState('')
-  const [medioPagoId, setMedioPagoId] = useState('')
-  const [naturaleza, setNaturaleza] = useState<Naturaleza>('variable')
-  const [nota, setNota] = useState('')
+export function FormMovimiento({ inicial, fechaInicial, onListo }: Props) {
+  const [tipo, setTipo] = useState<TipoMovimiento>(inicial?.tipo ?? 'gasto')
+  const [monto, setMonto] = useState(inicial?.monto ?? 0)
+  const [fecha, setFecha] = useState(inicial?.fecha ?? fechaInicial)
+  const [categoriaId, setCategoriaId] = useState(inicial?.categoriaId ?? '')
+  const [medioPagoId, setMedioPagoId] = useState(inicial?.medioPagoId ?? '')
+  const [naturaleza, setNaturaleza] = useState<Naturaleza>(inicial?.naturaleza ?? 'variable')
+  const [nota, setNota] = useState(inicial?.nota ?? '')
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
 
   function cambiarTipo(nuevo: TipoMovimiento) {
+    if (nuevo === tipo) return
     setTipo(nuevo)
     setCategoriaId('')
   }
@@ -34,31 +36,43 @@ export function FormMovimiento({ fechaInicial, onGuardado, onCancelar }: Props) 
     if (!medioPagoId) return setError(tipo === 'gasto' ? 'Elige el medio de pago.' : 'Elige por dónde entró.')
     if (!fecha) return setError('Elige la fecha.')
 
+    const datos = {
+      tipo,
+      monto,
+      fecha,
+      categoriaId,
+      medioPagoId,
+      naturaleza: tipo === 'gasto' ? naturaleza : undefined,
+      gastoFijoId: inicial?.gastoFijoId,
+      nota,
+    }
     setGuardando(true)
     try {
-      await agregarMovimiento({
-        tipo,
-        monto,
-        fecha,
-        categoriaId,
-        medioPagoId,
-        naturaleza: tipo === 'gasto' ? naturaleza : undefined,
-        nota,
-      })
-      onGuardado()
+      if (inicial) await actualizarMovimiento(inicial.id, datos)
+      else await agregarMovimiento(datos)
+      onListo()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar.')
       setGuardando(false)
     }
   }
 
+  async function borrar() {
+    if (!inicial) return
+    if (!confirm(`¿Borrar este ${inicial.tipo} de ${formatoCOP(inicial.monto)}?`)) return
+    await borrarMovimiento(inicial.id)
+    onListo()
+  }
+
   return (
     <form className="formulario" onSubmit={guardar}>
       <header className="barra-form">
-        <button type="button" className="boton-texto" onClick={onCancelar}>
+        <button type="button" className="boton-texto" onClick={onListo}>
           Cancelar
         </button>
-        <h1>Nuevo {tipo}</h1>
+        <h1>
+          {inicial ? 'Editar' : 'Nuevo'} {tipo}
+        </h1>
         <span />
       </header>
 
@@ -78,7 +92,7 @@ export function FormMovimiento({ fechaInicial, onGuardado, onCancelar }: Props) 
           <input
             inputMode="numeric"
             placeholder="0"
-            autoFocus
+            autoFocus={!inicial}
             value={montoEditable(monto)}
             onChange={(e) => setMonto(leerMonto(e.target.value))}
           />
@@ -124,6 +138,11 @@ export function FormMovimiento({ fechaInicial, onGuardado, onCancelar }: Props) 
       <button type="submit" className="boton-principal" disabled={guardando}>
         {guardando ? 'Guardando…' : 'Guardar'}
       </button>
+      {inicial && (
+        <button type="button" className="boton-peligro" onClick={borrar}>
+          Borrar movimiento
+        </button>
+      )}
     </form>
   )
 }

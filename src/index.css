@@ -605,3 +605,156 @@ p.valor {
 .lista li.inactivo {
   opacity: 0.5;
 }
+/* ---------- Fase 4: categorías, ajustes y pulido ---------- */
+:root {
+  color-scheme: light dark;
+}
+
+.barra-inferior button {
+  font-size: 0.66rem;
+}
+
+.segmentado.separado {
+  margin-bottom: 12px;
+}
+
+.segmentado button {
+  font-size: 0.95rem;
+}
+
+.tarjeta.inactivo {
+  opacity: 0.55;
+}
+
+.chevron {
+  color: var(--texto-suave);
+  font-size: 1.4rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.chip {
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--fondo);
+  color: var(--texto);
+  font-size: 0.9rem;
+  padding: 6px 12px;
+}
+
+.chip.oculta {
+  text-decoration: line-through;
+  color: var(--texto-suave);
+}
+
+.chip.agregar {
+  border-style: dashed;
+  background: none;
+  color: var(--verde-claro);
+  font-weight: 600;
+}
+
+.fila-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.campo input[type='color'] {
+  padding: 4px;
+}
+
+.boton-peligro {
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: #d32f2f;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 12px;
+}
+
+.boton-secundario:disabled {
+  opacity: 0.5;
+}
+
+.texto {
+  margin: 0 0 8px;
+  line-height: 1.45;
+}
+
+.estado-respaldo {
+  margin: 0 0 12px;
+  font-weight: 600;
+  color: var(--verde-claro);
+}
+
+.estado-respaldo.alerta {
+  color: #e65100;
+}
+
+.exito {
+  margin: 12px 0 0;
+  color: var(--verde-claro);
+}
+
+.tarjeta .error {
+  margin-top: 12px;
+}
+
+.tarjeta ul.lista-datos {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.lista-datos li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.lista-datos li:last-child {
+  border-bottom: none;
+}
+
+.lista-datos li span:last-child {
+  color: var(--texto-suave);
+  text-align: right;
+}
+
+.aviso {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+  border: 1px solid #ffcc80;
+  border-radius: 12px;
+  background: #fff3e0;
+  color: #8a4b00;
+  font-size: 0.9rem;
+  text-align: left;
+  padding: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .aviso {
+    background: #3b2a12;
+    border-color: #6d4c1f;
+    color: #ffcc80;
+  }
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.boton-principal {
+  width: 100%;
+}

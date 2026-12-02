@@ -7,11 +7,16 @@ interface SelectProps {
   onChange: (id: string) => void
 }
 
-/** Subcategorías agrupadas por categoría principal (el movimiento apunta a la subcategoría). */
+/**
+ * Subcategorías agrupadas por categoría principal (el movimiento apunta a la subcategoría).
+ * Solo muestra las activas, salvo la que ya está elegida: así editar un movimiento viejo
+ * con una categoría oculta no la pierde.
+ */
 export function SelectCategoria({ tipo, value, onChange }: SelectProps & { tipo: TipoMovimiento }) {
   const categorias = useLiveQuery(() => db.categorias.where('tipo').equals(tipo).toArray(), [tipo]) ?? []
-  const principales = categorias.filter((c) => !c.padreId && c.activa)
-  const subDe = (padreId: string) => categorias.filter((c) => c.padreId === padreId && c.activa)
+  const visible = (id: string, activa: boolean) => activa || id === value
+  const subDe = (padreId: string) => categorias.filter((c) => c.padreId === padreId && visible(c.id, c.activa))
+  const principales = categorias.filter((c) => !c.padreId && (c.activa || subDe(c.id).some((s) => s.id === value)))
 
   return (
     <select value={value} onChange={(e) => onChange(e.target.value)}>
@@ -21,6 +26,7 @@ export function SelectCategoria({ tipo, value, onChange }: SelectProps & { tipo:
           {subDe(p.id).map((s) => (
             <option key={s.id} value={s.id}>
               {s.nombre}
+              {s.activa ? '' : ' (oculta)'}
             </option>
           ))}
         </optgroup>
@@ -35,10 +41,11 @@ export function SelectMedio({ value, onChange }: SelectProps) {
     <select value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">Elegir…</option>
       {medios
-        .filter((m) => m.activo)
+        .filter((m) => m.activo || m.id === value)
         .map((m) => (
           <option key={m.id} value={m.id}>
             {m.nombre}
+            {m.activo ? '' : ' (oculto)'}
           </option>
         ))}
     </select>

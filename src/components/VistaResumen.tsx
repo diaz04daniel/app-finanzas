@@ -1,12 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { movimientosDelMes } from '../db/movimientos'
+import { diasDesdeRespaldo } from '../lib/archivos'
 import { mesCorto, moverMes } from '../lib/fechas'
 import { formatoCOP } from '../lib/formato'
 import { calcularResumen, variacion, type Linea } from '../lib/resumen'
 import { Pendientes } from './Pendientes'
 
-export function VistaResumen({ mes }: { mes: string }) {
+export function VistaResumen({ mes, onIrAjustes }: { mes: string; onIrAjustes: () => void }) {
   const anterior = moverMes(mes, -1)
   const datos = useLiveQuery(async () => {
     const [actual, previo, categorias, medios] = await Promise.all([
@@ -19,14 +20,22 @@ export function VistaResumen({ mes }: { mes: string }) {
       r: calcularResumen(actual, categorias, medios),
       p: calcularResumen(previo, categorias, medios),
       hayMovimientos: actual.length > 0,
+      hayDatos: (await db.movimientos.count()) > 0,
     }
   }, [mes, anterior])
 
   if (!datos) return null
-  const { r, p, hayMovimientos } = datos
+  const { r, p, hayMovimientos, hayDatos } = datos
+  const dias = diasDesdeRespaldo()
+  const recordarRespaldo = hayDatos && (dias === null || dias > 30)
 
   return (
     <>
+      {recordarRespaldo && (
+        <button className="aviso" onClick={onIrAjustes}>
+          💾 {dias === null ? 'Aún no tienes copia de seguridad.' : `Tu última copia es de hace ${dias} días.`} <u>Hacer una ahora</u>
+        </button>
+      )}
       <section className="tarjeta totales">
         <Total titulo="Ingresos" valor={r.ingresos} previo={p.ingresos} mesPrevio={anterior} clase="ingreso" />
         <Total titulo="Gastos" valor={r.gastos} previo={p.gastos} mesPrevio={anterior} clase="gasto" menosEsMejor />
