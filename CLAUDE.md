@@ -7,6 +7,22 @@ Especificación completa: [docs/especificacion.md](docs/especificacion.md) (migr
 - Moneda: solo COP, montos como enteros. Fechas como texto `AAAA-MM-DD`.
 - Stack: React + TypeScript con Vite, `vite-plugin-pwa`, Dexie.js, CSS propio mobile-first, sin gráficos en v1, Git + GitHub Pages.
 
+## Estado
+- Repo: https://github.com/diaz04daniel/app-finanzas (público). App: https://diaz04daniel.github.io/app-finanzas/ (cada push a `main` despliega con Actions).
+- Fase 1: hecha y probada en iPhone. Fase 2: hecha (Dexie, semilla, registrar/listar/borrar movimientos).
+- Fase 3: hecha (plantillas de gastos fijos con pendientes por mes, resumen con ahorro aparte, navegación y comparación con el mes anterior). Barra inferior con 3 pestañas: Resumen, Movimientos, Fijos.
+
+## Decisiones tomadas al implementar
+- `GastoFijo.desdeMes` (no indexado, sin cambio de versión de esquema): la plantilla solo aparece como pendiente desde el mes en que se creó.
+- Una plantilla está pagada en un mes si existe un movimiento de ese mes con su `gastoFijoId`; borrar ese movimiento la vuelve pendiente.
+- Ahorro = gastos cuya categoría padre es `cat-ahorro`; no entra en "gastos" ni en fijos/variables, sí en "salidas por medio de pago".
+- La maqueta original de las 5 vistas no se pudo exportar del doc; por ahora hay 3 pestañas.
+
+## Estructura
+- `src/db/`: tipos, esquema Dexie (`db.ts`, versionado), semilla de categorías y medios de pago, operaciones de movimientos.
+- `src/lib/`: formato COP y fechas locales.
+- `src/components/`: formulario y lista de movimientos.
+
 ## Fases
 1. **Base:** proyecto Vite, repo en GitHub, manifiesto, ícono, publicación en GitHub Pages, probar instalación en iPhone.
 2. **Datos:** Dexie, categorías iniciales, registrar y listar movimientos.

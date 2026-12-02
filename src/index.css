@@ -77,3 +77,531 @@ header h1 {
   font-weight: 700;
   color: var(--verde);
 }
+
+/* ---------- Totales y lista ---------- */
+.totales {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.totales .balance {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--borde);
+  padding-top: 12px;
+}
+
+.valor {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+p.valor {
+  font-size: 1.15rem;
+}
+
+.valor.ingreso {
+  color: var(--verde-claro);
+}
+
+.valor.gasto {
+  color: var(--texto);
+}
+
+.vacio {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.tarjeta ul.lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.lista li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.lista li:last-child {
+  border-bottom: none;
+}
+
+.icono {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+}
+
+.detalle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.detalle small {
+  color: var(--texto-suave);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.borrar {
+  flex: none;
+  border: none;
+  background: none;
+  color: var(--texto-suave);
+  font-size: 1.4rem;
+  line-height: 1;
+  padding: 4px 6px;
+}
+
+.boton-flotante {
+  position: fixed;
+  right: 20px;
+  bottom: calc(env(safe-area-inset-bottom) + 20px);
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  background: var(--verde);
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- Formulario ---------- */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.barra-form {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.barra-form h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.boton-texto {
+  justify-self: start;
+  border: none;
+  background: none;
+  color: var(--verde-claro);
+  font-size: 1rem;
+  padding: 0;
+}
+
+.segmentado {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--borde);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.segmentado button {
+  border: none;
+  background: none;
+  color: var(--texto);
+  font-size: 1rem;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.segmentado button.activo {
+  background: var(--tarjeta);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo > span {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.campo input,
+.campo select {
+  font: inherit;
+  font-size: 1rem; /* 16px o más: iOS no hace zoom al enfocar */
+  color: var(--texto);
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 12px;
+  width: 100%;
+  min-height: 46px;
+}
+
+.monto-entrada {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 0 14px;
+}
+
+.monto-entrada span {
+  font-size: 1.8rem;
+  color: var(--texto-suave);
+}
+
+.campo .monto-entrada input {
+  border: none;
+  padding: 10px 0;
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: none;
+}
+
+.campo .monto-entrada input:focus {
+  outline: none;
+}
+
+.error {
+  margin: 0;
+  color: #d32f2f;
+}
+
+.boton-principal {
+  border: none;
+  border-radius: 12px;
+  background: var(--verde);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 14px;
+}
+
+.boton-principal:disabled {
+  opacity: 0.6;
+}
+
+.app {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 96px);
+}
+
+/* ---------- Fase 3: navegación, resumen y fijos ---------- */
+.app.con-barra {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 150px);
+}
+
+.barra-inferior {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--tarjeta);
+  border-top: 1px solid var(--borde);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.barra-inferior button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: none;
+  background: none;
+  color: var(--texto-suave);
+  font-size: 0.72rem;
+  padding: 8px 0 6px;
+}
+
+.barra-inferior button span {
+  font-size: 1.3rem;
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.barra-inferior button.activa {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+.barra-inferior button.activa span {
+  filter: none;
+  opacity: 1;
+}
+
+.boton-flotante {
+  bottom: calc(env(safe-area-inset-bottom) + 76px);
+}
+
+.selector-mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.selector-mes > button {
+  border: none;
+  background: var(--tarjeta);
+  color: var(--verde);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.selector-mes-centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.selector-mes-centro strong {
+  display: block;
+}
+
+.selector-mes-centro strong::first-letter {
+  text-transform: uppercase;
+}
+
+.selector-mes-centro .boton-texto {
+  font-size: 0.8rem;
+  justify-self: center;
+}
+
+.monto.negativo {
+  color: #d32f2f;
+}
+
+.valor.ahorro {
+  color: #009688;
+}
+
+.variacion {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+}
+
+.variacion.bien {
+  color: var(--verde-claro);
+}
+
+.variacion.mal {
+  color: #d32f2f;
+}
+
+.nota-pie {
+  display: block;
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.barra-doble {
+  height: 12px;
+  border-radius: 6px;
+  background: #90caf9;
+  overflow: hidden;
+}
+
+.barra-doble .fijos {
+  display: block;
+  height: 100%;
+  background: var(--verde);
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+
+.punto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.punto.fijos {
+  background: var(--verde);
+}
+
+.punto.variables {
+  background: #90caf9;
+}
+
+.fila-valor {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.barra-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.barra-fila small {
+  width: 34px;
+  text-align: right;
+  color: var(--texto-suave);
+}
+
+.barra {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--borde);
+  overflow: hidden;
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+}
+
+.lista li.grupo,
+.lista li.pendiente {
+  display: block;
+}
+
+.grupo summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.grupo summary::-webkit-details-marker {
+  display: none;
+}
+
+.sublista {
+  list-style: none;
+  margin: 8px 0 0 46px;
+  padding: 0;
+}
+
+.sublista li {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+  border: none;
+}
+
+.pendiente-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pendiente-pago {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.monto-chico {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 0 10px;
+}
+
+.monto-chico input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  font-size: 1rem;
+  padding: 10px 0;
+}
+
+.monto-chico input:focus {
+  outline: none;
+}
+
+.boton-chico {
+  flex: none;
+  border: none;
+  border-radius: 8px;
+  background: var(--verde);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 14px;
+}
+
+.boton-chico:disabled {
+  opacity: 0.5;
+}
+
+.boton-secundario {
+  width: 100%;
+  margin-top: 12px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: none;
+  color: var(--verde-claro);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 12px;
+}
+
+.fila-boton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+}
+
+.lista li.inactivo {
+  opacity: 0.5;
+}
