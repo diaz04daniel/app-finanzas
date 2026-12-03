@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from 'react'
+import { sugerirParaComprobante } from '../db/comprobantes'
 import { actualizarMovimiento, agregarMovimiento, borrarMovimiento } from '../db/movimientos'
 import type { Movimiento, Naturaleza, TipoMovimiento } from '../db/tipos'
+import { leerComprobante } from '../lib/comprobante'
+import { fechaCorta } from '../lib/fechas'
 import { formatoCOP, leerMonto, montoEditable } from '../lib/formato'
 import { SelectCategoria, SelectMedio } from './Selectores'
 
@@ -21,6 +24,49 @@ export function FormMovimiento({ inicial, fechaInicial, onListo }: Props) {
   const [nota, setNota] = useState(inicial?.nota ?? '')
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [aviso, setAviso] = useState('')
+  /** Caja para pegar a mano cuando el portapapeles no se puede leer. */
+  const [pegarAMano, setPegarAMano] = useState(false)
+  const [textoPegado, setTextoPegado] = useState('')
+
+  async function aplicarComprobante(texto: string): Promise<boolean> {
+    const c = leerComprobante(texto)
+    if (!c) return false
+    const f = c.fecha ?? fecha
+    const s = await sugerirParaComprobante(c, f)
+    setTipo(c.tipo)
+    setMonto(c.monto)
+    setFecha(f)
+    setCategoriaId(s.categoriaId ?? '')
+    if (s.medioPagoId) setMedioPagoId(s.medioPagoId)
+    setNota(c.contraparte ? `${c.accion} · ${c.contraparte}`.slice(0, 120) : `${c.accion} Bancolombia`)
+    setError('')
+    setAviso(
+      s.posiblesDuplicados > 0
+        ? `Ojo: ya hay ${s.posiblesDuplicados === 1 ? 'un' : s.posiblesDuplicados} ${c.tipo} de ${formatoCOP(c.monto)} el ${fechaCorta(f)}. Revisa que no esté repetido.`
+        : '',
+    )
+    setPegarAMano(false)
+    setTextoPegado('')
+    return true
+  }
+
+  async function pegarComprobante() {
+    setError('')
+    let texto = ''
+    try {
+      texto = await navigator.clipboard.readText()
+    } catch {
+      // Sin permiso o sin soporte: se ofrece la caja para pegar a mano.
+    }
+    if (texto && (await aplicarComprobante(texto))) return
+    setPegarAMano(true)
+    if (texto) setError('No encontré un monto en lo copiado. Pega el texto del correo abajo.')
+  }
+
+  async function usarTextoPegado() {
+    if (!(await aplicarComprobante(textoPegado))) setError('No encontré un monto en ese texto.')
+  }
 
   function cambiarTipo(nuevo: TipoMovimiento) {
     if (nuevo === tipo) return
@@ -75,6 +121,29 @@ export function FormMovimiento({ inicial, fechaInicial, onListo }: Props) {
         </h1>
         <span />
       </header>
+
+      {!inicial && (
+        <button type="button" className="boton-secundario boton-comprobante" onClick={pegarComprobante}>
+          📋 Pegar comprobante del banco
+        </button>
+      )}
+
+      {pegarAMano && (
+        <div className="campo">
+          <span>Texto del correo</span>
+          <textarea
+            rows={4}
+            placeholder="Mantén presionado y elige Pegar"
+            value={textoPegado}
+            onChange={(e) => setTextoPegado(e.target.value)}
+          />
+          <button type="button" className="boton-secundario" onClick={usarTextoPegado} disabled={!textoPegado.trim()}>
+            Leer texto
+          </button>
+        </div>
+      )}
+
+      {aviso && <p className="aviso">{aviso}</p>}
 
       <div className="segmentado" role="group" aria-label="Tipo de movimiento">
         <button type="button" className={tipo === 'gasto' ? 'activo' : ''} onClick={() => cambiarTipo('gasto')}>

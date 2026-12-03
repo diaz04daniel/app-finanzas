@@ -21,6 +21,7 @@ Especificación completa: [docs/especificacion.md](docs/especificacion.md) (migr
 - Respaldo: formato `{ app: 'app-finanzas', formato: 1, exportadoEn, datos }`. Si cambia el esquema, subir `formato` y migrar al importar. La importación valida todo antes de tocar datos y reemplaza en una sola transacción.
 - CSV con separador `;` y BOM (Excel en configuración regional de Colombia).
 - Exportar usa la hoja de compartir (Web Share con archivos) en iPhone y descarga como alternativa. La fecha del último respaldo vive en `localStorage` (`ultimoRespaldo`); el Resumen avisa si nunca hubo copia o tiene más de 30 días.
+- Comprobantes de Bancolombia (opción 2, sin servidor): un Atajo de iOS copia el correo al portapapeles y el formulario nuevo tiene "Pegar comprobante" (`src/lib/comprobante.ts` lee el texto, `src/db/comprobantes.ts` sugiere medio, categoría por contraparte y avisa duplicados). Configuración del iPhone en [docs/atajo-bancolombia.md](docs/atajo-bancolombia.md). Sin cambio de esquema.
 - Categorías y medios de pago se ocultan, nunca se borran. Los selectores muestran el valor ya elegido aunque esté oculto.
 
 ## Estructura

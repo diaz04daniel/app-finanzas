@@ -245,7 +245,8 @@ p.valor {
 }
 
 .campo input,
-.campo select {
+.campo select,
+.campo textarea {
   font: inherit;
   font-size: 1rem; /* 16px o más: iOS no hace zoom al enfocar */
   color: var(--texto);
@@ -757,4 +758,12 @@ button {
 }
 .boton-principal {
   width: 100%;
+}
+
+.boton-comprobante {
+  margin-top: 0;
+}
+
+.campo textarea {
+  resize: vertical;
 }
