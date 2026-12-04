@@ -1,4 +1,6 @@
-# Comprobantes de Bancolombia → app de finanzas
+# Comprobantes de Bancolombia → app de finanzas (con Atajo)
+
+> Alternativa manual. La forma automática está en [gmail-bancolombia.md](gmail-bancolombia.md).
 
 Flujo: llega el correo de Bancolombia → un Atajo de iOS copia su texto y te avisa → abres la app, tocas **+** y luego **📋 Pegar comprobante del banco** → revisas y guardas.
 

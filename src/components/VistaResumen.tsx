@@ -4,10 +4,18 @@ import { movimientosDelMes } from '../db/movimientos'
 import { diasDesdeRespaldo } from '../lib/archivos'
 import { mesCorto, moverMes } from '../lib/fechas'
 import { formatoCOP } from '../lib/formato'
+import type { CorreoBanco } from '../db/tipos'
 import { calcularResumen, variacion, type Linea } from '../lib/resumen'
+import { BandejaBanco } from './BandejaBanco'
 import { Pendientes } from './Pendientes'
 
-export function VistaResumen({ mes, onIrAjustes }: { mes: string; onIrAjustes: () => void }) {
+interface Props {
+  mes: string
+  onIrAjustes: () => void
+  onClasificar: (c: CorreoBanco) => void
+}
+
+export function VistaResumen({ mes, onIrAjustes, onClasificar }: Props) {
   const anterior = moverMes(mes, -1)
   const datos = useLiveQuery(async () => {
     const [actual, previo, categorias, medios] = await Promise.all([
@@ -36,6 +44,7 @@ export function VistaResumen({ mes, onIrAjustes }: { mes: string; onIrAjustes: (
           💾 {dias === null ? 'Aún no tienes copia de seguridad.' : `Tu última copia es de hace ${dias} días.`} <u>Hacer una ahora</u>
         </button>
       )}
+      <BandejaBanco onClasificar={onClasificar} />
       <section className="tarjeta totales">
         <Total titulo="Ingresos" valor={r.ingresos} previo={p.ingresos} mesPrevio={anterior} clase="ingreso" />
         <Total titulo="Gastos" valor={r.gastos} previo={p.gastos} mesPrevio={anterior} clase="gasto" menosEsMejor />

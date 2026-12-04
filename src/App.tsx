@@ -6,7 +6,8 @@ import { VistaCategorias } from './components/VistaCategorias'
 import { VistaFijos } from './components/VistaFijos'
 import { VistaMovimientos } from './components/VistaMovimientos'
 import { VistaResumen } from './components/VistaResumen'
-import type { Movimiento } from './db/tipos'
+import { buscarCorreosBanco } from './db/correosBanco'
+import type { CorreoBanco, Movimiento } from './db/tipos'
 import { fechaParaMes, hoy, mesDe } from './lib/fechas'
 
 type Pestana = 'resumen' | 'movimientos' | 'fijos' | 'categorias' | 'ajustes'
@@ -22,8 +23,11 @@ const PESTANAS: { id: Pestana; etiqueta: string; icono: string }[] = [
 /** Pestañas que dependen del mes elegido y permiten agregar movimientos. */
 const CON_MES: Pestana[] = ['resumen', 'movimientos']
 
-/** null = sin formulario abierto; {} = movimiento nuevo; { movimiento } = edición. */
-type Editor = { movimiento?: Movimiento } | null
+/** Espera mínima entre búsquedas automáticas de correos del banco. */
+const PAUSA_BUSQUEDA_MS = 60_000
+
+/** null = sin formulario abierto; {} = movimiento nuevo; { movimiento } = edición; { correo } = clasificar alerta del banco. */
+type Editor = { movimiento?: Movimiento; correo?: CorreoBanco } | null
 
 function App() {
   const [pestana, setPestana] = useState<Pestana>('resumen')
@@ -36,6 +40,19 @@ function App() {
   }, [])
 
   useEffect(() => {
+    // Trae los correos nuevos del banco al abrir la app y cada vez que vuelve a primer plano.
+    let ultima = 0
+    const buscar = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - ultima < PAUSA_BUSQUEDA_MS) return
+      ultima = Date.now()
+      buscarCorreosBanco().catch(() => {}) // el error queda guardado y se muestra en Ajustes
+    }
+    buscar()
+    document.addEventListener('visibilitychange', buscar)
+    return () => document.removeEventListener('visibilitychange', buscar)
+  }, [])
+
+  useEffect(() => {
     window.scrollTo(0, 0)
   }, [pestana, editor])
 
@@ -43,8 +60,9 @@ function App() {
     return (
       <main className="app">
         <FormMovimiento
-          key={editor.movimiento?.id ?? 'nuevo'}
+          key={editor.movimiento?.id ?? editor.correo?.id ?? 'nuevo'}
           inicial={editor.movimiento}
+          correo={editor.correo}
           fechaInicial={fechaParaMes(mes)}
           onListo={() => setEditor(null)}
         />
@@ -63,7 +81,7 @@ function App() {
 
         {conMes && <SelectorMes mes={mes} onCambiar={setMes} />}
 
-        {pestana === 'resumen' && <VistaResumen mes={mes} onIrAjustes={() => setPestana('ajustes')} />}
+        {pestana === 'resumen' && <VistaResumen mes={mes} onIrAjustes={() => setPestana('ajustes')} onClasificar={(correo) => setEditor({ correo })} />}
         {pestana === 'movimientos' && <VistaMovimientos mes={mes} onEditar={(movimiento) => setEditor({ movimiento })} />}
         {pestana === 'fijos' && <VistaFijos />}
         {pestana === 'categorias' && <VistaCategorias />}

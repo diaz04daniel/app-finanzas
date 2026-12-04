@@ -51,3 +51,16 @@ export interface MedioPago {
   clase: ClaseMedioPago
   activo: boolean
 }
+
+export type EstadoCorreo = 'pendiente' | 'registrado' | 'descartado'
+
+/** Alerta del banco traída de Gmail. Se guarda aunque se descarte, para no volver a traerla. */
+export interface CorreoBanco {
+  /** Id del mensaje en Gmail. */
+  id: string
+  /** Fecha-hora ISO en que llegó el correo. */
+  recibidoEn: string
+  /** Solo la frase de la alerta (sin publicidad); se vacía al registrar o descartar. */
+  texto: string
+  estado: EstadoCorreo
+}

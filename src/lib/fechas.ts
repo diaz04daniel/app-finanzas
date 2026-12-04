@@ -6,6 +6,12 @@ export function hoy(): string {
   return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`
 }
 
+/** Fecha-hora ISO → "AAAA-MM-DD" en la hora local del teléfono. */
+export function fechaLocal(iso: string): string {
+  const d = new Date(iso)
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`
+}
+
 /** Mes de una fecha "AAAA-MM-DD" como "AAAA-MM". */
 export function mesDe(fecha: string): string {
   return fecha.slice(0, 7)

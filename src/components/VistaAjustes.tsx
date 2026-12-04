@@ -4,6 +4,7 @@ import { db } from '../db/db'
 import { crearRespaldo, movimientosCSV, restaurarRespaldo, validarRespaldo } from '../db/respaldo'
 import { diasDesdeRespaldo, guardarArchivo, marcarRespaldo } from '../lib/archivos'
 import { hoy } from '../lib/fechas'
+import { AjustesBanco } from './AjustesBanco'
 
 type Mensaje = { tipo: 'ok' | 'error'; texto: string } | null
 
@@ -85,6 +86,8 @@ export function VistaAjustes() {
         <input ref={archivo} type="file" accept="application/json,.json" hidden onChange={importar} />
         {mensaje && <p className={mensaje.tipo === 'ok' ? 'exito' : 'error'}>{mensaje.texto}</p>}
       </section>
+
+      <AjustesBanco />
 
       <EstadoApp movimientos={conteo?.movimientos} fijos={conteo?.fijos} />
     </>

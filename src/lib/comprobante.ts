@@ -69,9 +69,22 @@ function buscarContraparte(texto: string): string | undefined {
   return undefined
 }
 
+/**
+ * El correo trae publicidad y consejos de seguridad (que mencionan "tarjeta de crédito", "compres"…).
+ * Se queda solo con la frase de la alerta: desde "Bancolombia:" hasta "Si tienes dudas".
+ * Si no encuentra ese inicio (texto pegado a mano, SMS), usa todo el texto.
+ */
+export function nucleoAlerta(texto: string): string {
+  const inicio = texto.search(/\bBancolombia\s*:/i)
+  if (inicio < 0) return texto
+  const resto = texto.slice(inicio)
+  const fin = resto.search(/\bSi tienes dudas\b|\bSiempre a tu lado\b/i)
+  return fin < 0 ? resto : resto.slice(0, fin)
+}
+
 /** Lee el texto de una alerta del banco. Devuelve null si no encuentra un monto. */
 export function leerComprobante(textoOriginal: string): Comprobante | null {
-  const texto = textoOriginal.replace(/\s+/g, ' ').trim()
+  const texto = nucleoAlerta(textoOriginal.replace(/\s+/g, ' ').trim())
   const montoTexto = texto.match(/\$\s?(\d[\d.,]*\d|\d)/)
   if (!montoTexto) return null
   const monto = leerMontoBanco(montoTexto[1])

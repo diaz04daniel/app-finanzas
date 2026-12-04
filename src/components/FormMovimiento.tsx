@@ -1,27 +1,30 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { sugerirParaComprobante } from '../db/comprobantes'
+import { descartarCorreo, registrarDesdeCorreo } from '../db/correosBanco'
 import { actualizarMovimiento, agregarMovimiento, borrarMovimiento } from '../db/movimientos'
-import type { Movimiento, Naturaleza, TipoMovimiento } from '../db/tipos'
+import type { CorreoBanco, Movimiento, Naturaleza, TipoMovimiento } from '../db/tipos'
 import { leerComprobante } from '../lib/comprobante'
-import { fechaCorta } from '../lib/fechas'
+import { fechaCorta, fechaLocal } from '../lib/fechas'
 import { formatoCOP, leerMonto, montoEditable } from '../lib/formato'
 import { SelectCategoria, SelectMedio } from './Selectores'
 
 interface Props {
   /** Movimiento a editar; sin él, el formulario crea uno nuevo. */
   inicial?: Movimiento
+  /** Alerta del banco por clasificar: llena el formulario y al guardar sale de la bandeja. */
+  correo?: CorreoBanco
   fechaInicial: string
   onListo: () => void
 }
 
-export function FormMovimiento({ inicial, fechaInicial, onListo }: Props) {
+export function FormMovimiento({ inicial, correo, fechaInicial, onListo }: Props) {
   const [tipo, setTipo] = useState<TipoMovimiento>(inicial?.tipo ?? 'gasto')
   const [monto, setMonto] = useState(inicial?.monto ?? 0)
-  const [fecha, setFecha] = useState(inicial?.fecha ?? fechaInicial)
+  const [fecha, setFecha] = useState(inicial?.fecha ?? (correo ? fechaLocal(correo.recibidoEn) : fechaInicial))
   const [categoriaId, setCategoriaId] = useState(inicial?.categoriaId ?? '')
   const [medioPagoId, setMedioPagoId] = useState(inicial?.medioPagoId ?? '')
   const [naturaleza, setNaturaleza] = useState<Naturaleza>(inicial?.naturaleza ?? 'variable')
-  const [nota, setNota] = useState(inicial?.nota ?? '')
+  const [nota, setNota] = useState(inicial?.nota ?? (correo ? 'Bancolombia' : ''))
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [aviso, setAviso] = useState('')
@@ -29,10 +32,10 @@ export function FormMovimiento({ inicial, fechaInicial, onListo }: Props) {
   const [pegarAMano, setPegarAMano] = useState(false)
   const [textoPegado, setTextoPegado] = useState('')
 
-  async function aplicarComprobante(texto: string): Promise<boolean> {
+  async function aplicarComprobante(texto: string, fechaRespaldo = fecha): Promise<boolean> {
     const c = leerComprobante(texto)
     if (!c) return false
-    const f = c.fecha ?? fecha
+    const f = c.fecha ?? fechaRespaldo
     const s = await sugerirParaComprobante(c, f)
     setTipo(c.tipo)
     setMonto(c.monto)
@@ -50,6 +53,16 @@ export function FormMovimiento({ inicial, fechaInicial, onListo }: Props) {
     setTextoPegado('')
     return true
   }
+
+  useEffect(() => {
+    if (!correo) return
+    // aplicarComprobante solo cambia el estado después de un await, no de forma síncrona.
+    // oxlint-disable-next-line react/set-state-in-effect
+    aplicarComprobante(correo.texto, fechaLocal(correo.recibidoEn)).then((ok) => {
+      if (!ok) setAviso('No pude leer el monto de este correo. Complétalo a mano con el texto de abajo.')
+    })
+    // Solo al abrir el formulario con un correo.
+  }, [correo])
 
   async function pegarComprobante() {
     setError('')
@@ -95,12 +108,20 @@ export function FormMovimiento({ inicial, fechaInicial, onListo }: Props) {
     setGuardando(true)
     try {
       if (inicial) await actualizarMovimiento(inicial.id, datos)
+      else if (correo) await registrarDesdeCorreo(correo.id, datos)
       else await agregarMovimiento(datos)
       onListo()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar.')
       setGuardando(false)
     }
+  }
+
+  async function descartar() {
+    if (!correo) return
+    if (!confirm('¿Descartar este movimiento del banco? No se registrará.')) return
+    await descartarCorreo(correo.id)
+    onListo()
   }
 
   async function borrar() {
@@ -116,13 +137,13 @@ export function FormMovimiento({ inicial, fechaInicial, onListo }: Props) {
         <button type="button" className="boton-texto" onClick={onListo}>
           Cancelar
         </button>
-        <h1>
-          {inicial ? 'Editar' : 'Nuevo'} {tipo}
-        </h1>
+        <h1>{correo ? 'Clasificar' : `${inicial ? 'Editar' : 'Nuevo'} ${tipo}`}</h1>
         <span />
       </header>
 
-      {!inicial && (
+      {correo?.texto && <p className="texto-correo">{correo.texto}</p>}
+
+      {!inicial && !correo && (
         <button type="button" className="boton-secundario boton-comprobante" onClick={pegarComprobante}>
           📋 Pegar comprobante del banco
         </button>
@@ -207,6 +228,11 @@ export function FormMovimiento({ inicial, fechaInicial, onListo }: Props) {
       <button type="submit" className="boton-principal" disabled={guardando}>
         {guardando ? 'Guardando…' : 'Guardar'}
       </button>
+      {correo && (
+        <button type="button" className="boton-peligro" onClick={descartar}>
+          Descartar movimiento
+        </button>
+      )}
       {inicial && (
         <button type="button" className="boton-peligro" onClick={borrar}>
           Borrar movimiento

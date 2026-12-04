@@ -767,3 +767,16 @@ button {
 .campo textarea {
   resize: vertical;
 }
+
+/* ---------- Correos del banco ---------- */
+.bandeja {
+  border: 1px solid var(--verde-claro);
+}
+
+.texto-correo {
+  margin: 0 0 12px;
+  border-left: 3px solid var(--borde);
+  padding: 4px 0 4px 10px;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
