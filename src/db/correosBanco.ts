@@ -94,15 +94,25 @@ async function buscar(): Promise<number> {
   try {
     const url = new URL(config.enlace)
     url.searchParams.set('desde', String(Math.floor(desdeMs / 1000)))
+    // Evita respuestas en caché con un parámetro distinto cada vez. No usar `cache: 'no-store'`:
+    // Safari agrega entonces Cache-Control a la petición, eso exige una consulta OPTIONS previa
+    // y Apps Script la responde sin cabeceras CORS, así que la petición falla.
+    url.searchParams.set('t', String(Date.now()))
+    let r: Response
+    try {
+      r = await fetch(url)
+    } catch (e) {
+      if (!navigator.onLine) throw new Error('Sin conexión.')
+      throw new Error(`No se pudo conectar con el script (${e instanceof Error ? e.message : String(e)}).`)
+    }
+    const cuerpo = await r.text()
     let respuesta: RespuestaScript
     try {
-      const r = await fetch(url, { cache: 'no-store' })
-      respuesta = (await r.json()) as RespuestaScript
+      respuesta = JSON.parse(cuerpo) as RespuestaScript
     } catch {
+      const titulo = cuerpo.match(/<title>([^<]*)<\/title>/i)?.[1]?.trim()
       throw new Error(
-        navigator.onLine
-          ? 'El script no respondió con datos. Revisa que esté implementado con acceso "Cualquier usuario".'
-          : 'Sin conexión.',
+        `El script respondió ${r.status} sin datos${titulo ? ` ("${titulo}")` : ''}. Revisa que esté implementado con acceso "Cualquier usuario".`,
       )
     }
     if (respuesta.error === 'clave') throw new Error('La clave del enlace no coincide con la del script. Vuelve a copiar el enlace.')
