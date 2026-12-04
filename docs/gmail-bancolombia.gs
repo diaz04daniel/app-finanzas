@@ -7,10 +7,17 @@
 const REMITENTE = 'alertasynotificaciones@ayn.notificacionesbancolombia.com'
 const MAXIMO = 200
 
+/** Clave guardada con configurar() o, si se instaló con clasp, la de CLAVE_APP en otro archivo. */
+function leerClave() {
+  const guardada = PropertiesService.getScriptProperties().getProperty('CLAVE')
+  if (guardada) return guardada
+  return typeof CLAVE_APP !== 'undefined' ? CLAVE_APP : null
+}
+
 /** Ejecútala una vez después de implementar: crea la clave secreta y muestra el enlace para la app. */
 function configurar() {
   const props = PropertiesService.getScriptProperties()
-  let clave = props.getProperty('CLAVE')
+  let clave = leerClave()
   if (!clave) {
     clave = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '')
     props.setProperty('CLAVE', clave)
@@ -25,13 +32,13 @@ function configurar() {
 
 /** Si el enlace llegó a otras manos: crea una clave nueva. Luego vuelve a conectar la app con el enlace nuevo. */
 function nuevaClave() {
-  PropertiesService.getScriptProperties().deleteProperty('CLAVE')
+  PropertiesService.getScriptProperties().setProperty('CLAVE', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''))
   configurar()
 }
 
 /** La app llama: GET <enlace>?clave=...&desde=<segundos Unix>. */
 function doGet(e) {
-  const clave = PropertiesService.getScriptProperties().getProperty('CLAVE')
+  const clave = leerClave()
   const p = (e && e.parameter) || {}
   if (!clave || p.clave !== clave) return responder({ error: 'clave' })
 

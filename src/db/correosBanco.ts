@@ -1,4 +1,4 @@
-import { nucleoAlerta } from '../lib/comprobante'
+import { leerComprobante, nucleoAlerta } from '../lib/comprobante'
 import { hoy } from '../lib/fechas'
 import { db } from './db'
 import { agregarMovimiento, type MovimientoNuevo } from './movimientos'
@@ -115,14 +115,15 @@ async function buscar(): Promise<number> {
       const existentes = await db.correosBanco.bulkGet(recibidos.map((c) => c.id))
       const agregar: CorreoBanco[] = recibidos
         .filter((_, i) => !existentes[i])
-        .map((c) => ({
-          id: c.id,
-          recibidoEn: new Date(c.fecha).toISOString(),
-          texto: nucleoAlerta(c.texto.replace(/\s+/g, ' ').trim()).slice(0, 1000),
-          estado: 'pendiente',
-        }))
+        .map((c): CorreoBanco => {
+          const texto = nucleoAlerta(c.texto.replace(/\s+/g, ' ').trim()).slice(0, 1000)
+          // Sin monto no es un movimiento (p. ej. "Ya registraste tu llave"): se guarda descartado.
+          return leerComprobante(texto)
+            ? { id: c.id, recibidoEn: new Date(c.fecha).toISOString(), texto, estado: 'pendiente' }
+            : { id: c.id, recibidoEn: new Date(c.fecha).toISOString(), texto: '', estado: 'descartado' }
+        })
       await db.correosBanco.bulkPut(agregar)
-      return agregar.length
+      return agregar.filter((c) => c.estado === 'pendiente').length
     })
     localStorage.setItem(CLAVE_ULTIMA, empezo)
     localStorage.removeItem(CLAVE_ERROR)

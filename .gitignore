@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Script de Google con la clave secreta (no subir: el repo es público)
+.apps-script/

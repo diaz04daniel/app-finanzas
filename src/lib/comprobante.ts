@@ -40,6 +40,10 @@ const ACCIONES: [RegExp, string][] = [
 ]
 
 const PATRONES_CONTRAPARTE: RegExp[] = [
+  // "transferiste $X a la llave @x desde tu cuenta *5123 a MARÍA RESTREPO el 26/11/26"
+  /\bdesde\s+tu\s+cuenta\s+\*?\d+\s+a\s+(.+?)\s+el\s+\d/i,
+  // "Recibiste un pago de Nomina de ATENTO por $X", "recibiste una transferencia de JUAN por $X"
+  /\b(?:pago|transferencia)\s+de\s+(.+?)\s+por\s+\$/i,
   // "Compraste $25.900 en RAPPI con tu T.Deb"
   /\ben\s+(.+?)\s+con\s+(?:tu|su)\b/i,
   // "Recibiste una transferencia por $X de JUAN PEREZ en tu cuenta"
@@ -51,8 +55,12 @@ const PATRONES_CONTRAPARTE: RegExp[] = [
 ]
 
 function buscarFecha(texto: string): string | undefined {
-  const dmy = texto.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/)
-  if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`
+  // DD/MM/AAAA o DD/MM/AA (las alertas de llaves usan "26/11/26").
+  const dmy = texto.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})\b/)
+  if (dmy) {
+    const anio = dmy[3].length === 2 ? `20${dmy[3]}` : dmy[3]
+    return `${anio}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`
+  }
   const ymd = texto.match(/\b(\d{4})[-/](\d{2})[-/](\d{2})\b/)
   if (ymd) return `${ymd[1]}-${ymd[2]}-${ymd[3]}`
   return undefined
@@ -78,8 +86,10 @@ export function nucleoAlerta(texto: string): string {
   const inicio = texto.search(/\bBancolombia\s*:/i)
   if (inicio < 0) return texto
   const resto = texto.slice(inicio)
-  const fin = resto.search(/\bSi tienes dudas\b|\bSiempre a tu lado\b/i)
-  return fin < 0 ? resto : resto.slice(0, fin)
+  // Cada tipo de alerta cierra distinto: "Si tienes dudas", "¿Dudas? Llamanos", "Dudas al 01800…",
+  // "Con codigo QR es facil…"; "[image:" marca el inicio de la publicidad en el texto plano.
+  const fin = resto.search(/\bSi tienes dudas\b|\bTienes dudas\b|\bDudas\b|\bSiempre a tu lado\b|\bCon (?:c[oó]digo QR|Bre-?b|llaves)\b|\[image:/i)
+  return (fin < 0 ? resto : resto.slice(0, fin)).replace(/[\s¿]+$/, '')
 }
 
 /** Lee el texto de una alerta del banco. Devuelve null si no encuentra un monto. */
