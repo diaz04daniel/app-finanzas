@@ -4,7 +4,8 @@
  * docs/gmail-bancolombia.md). Solo lee; no borra ni marca correos.
  */
 
-const REMITENTE = 'alertasynotificaciones@ayn.notificacionesbancolombia.com'
+/** Dominio de las alertas: Bancolombia usa varias direcciones (p. ej. alertasynotificaciones@ayn.…, otras para transferencias recibidas). */
+const REMITENTE = 'notificacionesbancolombia.com'
 const MAXIMO = 200
 
 /** Clave guardada con configurar() o, si se instaló con clasp, la de CLAVE_APP en otro archivo. */
@@ -51,7 +52,7 @@ function doGet(e) {
     const hilos = GmailApp.search(consulta, inicio, 50)
     hilos.forEach(function (hilo) {
       hilo.getMessages().forEach(function (m) {
-        if (m.getFrom().indexOf(REMITENTE) < 0) return
+        if (m.getFrom().toLowerCase().indexOf(REMITENTE) < 0) return
         if (desde && m.getDate().getTime() / 1000 < desde) return
         correos.push({ id: m.getId(), fecha: m.getDate().toISOString(), texto: m.getPlainBody().slice(0, 4000) })
       })
