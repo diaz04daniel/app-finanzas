@@ -5,7 +5,8 @@ import { diasDesdeRespaldo } from '../lib/archivos'
 import { mesCorto, moverMes } from '../lib/fechas'
 import { formatoCOP } from '../lib/formato'
 import type { CorreoBanco } from '../db/tipos'
-import { calcularResumen, variacion, type Linea } from '../lib/resumen'
+import { useState } from 'react'
+import { calcularResumen, variacion, type GrupoCategoria, type Linea } from '../lib/resumen'
 import { BandejaBanco } from './BandejaBanco'
 import { Pendientes } from './Pendientes'
 
@@ -86,30 +87,7 @@ export function VistaResumen({ mes, onIrAjustes, onClasificar }: Props) {
               <h2>Gasto por categoría</h2>
               <ul className="lista">
                 {r.porCategoria.map((g) => (
-                  <li key={g.id} className="grupo">
-                    <details>
-                      <summary>
-                        <span className="icono" style={{ background: g.color ?? '#9E9E9E' }}>
-                          {g.icono ?? '•'}
-                        </span>
-                        <div className="detalle">
-                          <div className="fila-valor">
-                            <strong>{g.nombre}</strong>
-                            <span className="valor">{formatoCOP(g.total)}</span>
-                          </div>
-                          <Barra parte={g.total} total={r.gastos} color={g.color} />
-                        </div>
-                      </summary>
-                      <ul className="sublista">
-                        {g.subcategorias.map((s) => (
-                          <li key={s.id}>
-                            <span>{s.nombre}</span>
-                            <span className="valor">{formatoCOP(s.total)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  </li>
+                  <GrupoGasto key={g.id} grupo={g} totalGastos={r.gastos} />
                 ))}
               </ul>
             </section>
@@ -149,6 +127,41 @@ function Total({ titulo, valor, previo, mesPrevio, clase, menosEsMejor }: TotalP
         </small>
       )}
     </div>
+  )
+}
+
+/**
+ * Grupo desplegable de una categoría. No usa <details>/<summary>: Safari en iPhone
+ * a veces no vuelve a pintar el contenido de un <summary> cuando cambia, y el panel
+ * se quedaba con los primeros valores.
+ */
+function GrupoGasto({ grupo: g, totalGastos }: { grupo: GrupoCategoria; totalGastos: number }) {
+  const [abierto, setAbierto] = useState(false)
+  return (
+    <li className="grupo">
+      <button type="button" className="grupo-cabecera" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
+        <span className="icono" style={{ background: g.color ?? '#9E9E9E' }}>
+          {g.icono ?? '•'}
+        </span>
+        <div className="detalle">
+          <div className="fila-valor">
+            <strong>{g.nombre}</strong>
+            <span className="valor">{formatoCOP(g.total)}</span>
+          </div>
+          <Barra parte={g.total} total={totalGastos} color={g.color} />
+        </div>
+      </button>
+      {abierto && (
+        <ul className="sublista">
+          {g.subcategorias.map((s) => (
+            <li key={s.id}>
+              <span>{s.nombre}</span>
+              <span className="valor">{formatoCOP(s.total)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
   )
 }
 
